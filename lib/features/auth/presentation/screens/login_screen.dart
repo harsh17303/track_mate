@@ -221,7 +221,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>{
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       GestureDetector(
-                        onTap: (){},
+                        onTap: (){
+                          context.go('/responsive');
+                        },
                         child: Container(
                           width: 30.w,
                           padding: EdgeInsets.symmetric(vertical: 2.h),

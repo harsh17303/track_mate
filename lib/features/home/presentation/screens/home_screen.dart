@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:developer' as dev;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +17,8 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cards = ref.watch(cardProvider);
+    
+    dev.log('CardModel: 567890: ${jsonEncode(cards.toString())}');
 
     // Refresh points when home screen is viewed
     WidgetsBinding.instance.addPostFrameCallback((_) {

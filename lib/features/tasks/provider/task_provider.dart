@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import '../../../core/events/app_event_bus.dart';
+import '../../../core/notifications/notification_service.dart';
 import '../../../shared/models/task_model.dart';
 import '../../points/domain/points_service.dart';
 import '../../points/provider/points_provider.dart';
@@ -53,6 +54,10 @@ class TaskNotifier extends StateNotifier<List<TaskModel>> {
       dueTime: dueTime,
       autoReset: autoReset,
     );
+
+    // Schedule a notification if the task has a due time
+    await NotificationService.scheduleTaskReminder(task);
+
     loadTasks();
     return task;
   }
@@ -66,6 +71,9 @@ class TaskNotifier extends StateNotifier<List<TaskModel>> {
     await _repository.updateTask(task);
 
     await _pointsService.recordTaskPoints(task);
+
+    // Cancel the reminder once task is done
+    await NotificationService.cancelReminder(taskId);
 
     AppEventBus.fire(TaskCompletedEvent(taskId: taskId, cardId: task.cardId));
 
@@ -89,19 +97,31 @@ class TaskNotifier extends StateNotifier<List<TaskModel>> {
   Future<void> undoTask(String taskId) async {
     final task = _repository.getTaskById(taskId);
     if (task == null) return;
+
     task.status = TaskStatus.pending;
     task.completedAt = null;
     await _repository.updateTask(task);
+
+    // Re-schedule reminder if task has a due time
+    await NotificationService.scheduleTaskReminder(task);
+
     loadTasks();
   }
 
   Future<void> deleteTask(String taskId) async {
+    await NotificationService.cancelReminder(taskId);
     await _repository.deleteTask(taskId);
     loadTasks();
   }
 
   Future<void> resetDailyTasks() async {
     await _repository.resetDailyTasks();
+    // Re-schedule reminders for all pending tasks
+    for (final task in _repository.getAllTasks()) {
+      if (task.status == TaskStatus.pending) {
+        await NotificationService.scheduleTaskReminder(task);
+      }
+    }
     loadTasks();
   }
 }

@@ -142,7 +142,7 @@ class CardDetailScreen extends ConsumerWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [accent.withOpacity(0.4), AppColors.background],
+                    colors: [accent.withValues(alpha: 0.4), AppColors.background],
                   ),
                 ),
                 child: Padding(

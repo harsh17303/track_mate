@@ -36,6 +36,11 @@ class CardModel extends HiveObject {
   @HiveField(5)
   late String icon;
 
+  @override
+  String toString() {
+    return 'CardModel{id: $id, title: $title, description: $description, category: $category, colorHex: $colorHex, icon: $icon, lifecycleType: $lifecycleType, startDate: $startDate, endDate: $endDate, isActive: $isActive, createdAt: $createdAt}';
+  }
+
   @HiveField(6)
   late LifecycleType lifecycleType;
 

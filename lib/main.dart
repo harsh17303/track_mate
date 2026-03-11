@@ -4,21 +4,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sizer/sizer.dart';
 import 'config/app_router.dart';
 import 'core/database/hive_service.dart';
+import 'core/notifications/notification_service.dart';
 import 'core/theme/app_theme.dart';
-// Initialize link provider so event bus listener is active from startup
 import 'features/links/provider/link_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Lock to portrait on mobile
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
 
-  // Initialize Hive local database
+  // Initialize local database
   await HiveService.initHive();
+
+  // Initialize notifications (non-blocking — errors are caught internally)
+  await NotificationService.init();
 
   runApp(const ProviderScope(child: MyApp()));
 }
@@ -28,7 +30,7 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Boot the link provider so its event bus subscription is active
+    // Boot link provider so event bus listener is active immediately
     ref.watch(linkProvider);
 
     return Sizer(
